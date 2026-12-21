@@ -1,0 +1,48 @@
+name: 即梦自动生图
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: '图片描述(提示词)'
+        required: false
+        default: '一只可爱的橘猫坐在窗台上看日落，温暖的光线，高清写实风格'
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装火山引擎 SDK
+        run: pip install volcengine
+
+      - name: 调用即梦生成图片
+        env:
+          VOLC_ACCESS_KEY_ID: ${{ secrets.VOLC_ACCESS_KEY_ID }}
+          VOLC_ACCESS_KEY_SECRET: ${{ secrets.VOLC_ACCESS_KEY_SECRET }}
+          PROMPT: ${{ github.event.inputs.prompt || '一只可爱的橘猫坐在窗台上看日落，温暖的光线，高清写实风格' }}
+        run: python generate.py
+
+      - name: 提交生成的图片
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add images/
+          if git diff --staged --quiet; then
+            echo "没有新图片需要提交"
+          else
+            git commit -m "chore: 自动生成图片 $(date +%Y%m%d-%H%M%S)"
+            git push
+          fi
