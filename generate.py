@@ -8,7 +8,7 @@ from volcengine.visual.VisualService import VisualService
 ak = os.environ.get("VOLC_ACCESS_KEY_ID", "")
 sk = os.environ.get("VOLC_ACCESS_KEY_SECRET", "")
 prompt = os.environ.get("PROMPT", "一只可爱的橘猫，高清")
-req_key = os.environ.get("REQ_KEY", "jimeng_t2i_v40")
+req_key = os.environ.get("REQ_KEY", "jimeng_t2i_v31")
 
 if not ak or not sk:
     raise SystemExit("缺少 VOLC_ACCESS_KEY_ID 或 VOLC_ACCESS_KEY_SECRET 环境变量")
