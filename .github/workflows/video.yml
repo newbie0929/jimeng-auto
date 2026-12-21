@@ -1,0 +1,61 @@
+name: 即梦图生视频
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: '画面描述(让图片怎么动)'
+        required: false
+        default: '让画面自然动起来，镜头轻微推进，光线流动'
+      image_file:
+        description: '首帧图片文件名(images/ 下，留空用最新一张)'
+        required: false
+        default: ''
+      seconds:
+        description: '视频时长(5 或 10 秒)'
+        required: false
+        default: '5'
+      req_key:
+        description: '接口标识(一般不用改)'
+        required: false
+        default: 'jimeng_i2v_first_v30'
+
+permissions:
+  contents: write
+
+jobs:
+  generate-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装火山引擎 SDK
+        run: pip install volcengine
+
+      - name: 调用即梦生成视频
+        env:
+          VOLC_ACCESS_KEY_ID: ${{ secrets.VOLC_ACCESS_KEY_ID }}
+          VOLC_ACCESS_KEY_SECRET: ${{ secrets.VOLC_ACCESS_KEY_SECRET }}
+          PROMPT: ${{ github.event.inputs.prompt }}
+          IMAGE_FILE: ${{ github.event.inputs.image_file }}
+          SECONDS: ${{ github.event.inputs.seconds || '5' }}
+          REQ_KEY: ${{ github.event.inputs.req_key || 'jimeng_i2v_first_v30' }}
+        run: python generate_video.py
+
+      - name: 提交生成的视频
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add videos/
+          if git diff --staged --quiet; then
+            echo "没有新视频需要提交"
+          else
+            git commit -m "chore: 自动生成视频 $(date +%Y%m%d-%H%M%S)"
+            git push
+          fi
