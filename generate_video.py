@@ -10,6 +10,9 @@ ak = os.environ.get("VOLC_ACCESS_KEY_ID", "")
 sk = os.environ.get("VOLC_ACCESS_KEY_SECRET", "")
 prompt = os.environ.get("PROMPT", "让画面自然动起来，镜头轻微推进，光线流动")
 req_key = os.environ.get("REQ_KEY", "jimeng_ti2v_v30_pro")
+# 兼容旧工作流传入的标识：自动纠正为已开通的 Pro 版
+if req_key in ("jimeng_i2v_first_v30", "i2v_recamera_v30_jimeng", "t2v_v30_jimeng"):
+    req_key = "jimeng_ti2v_v30_pro"
 seconds = int(os.environ.get("SECONDS", "5"))
 image_file = os.environ.get("IMAGE_FILE", "")
 
