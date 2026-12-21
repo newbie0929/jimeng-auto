@@ -7,6 +7,10 @@ on:
         description: '图片描述(提示词)'
         required: false
         default: '一只可爱的橘猫坐在窗台上看日落，温暖的光线，高清写实风格'
+      req_key:
+        description: '接口标识(换了服务才需要改)'
+        required: false
+        default: 'jimeng_t2i_v40'
   schedule:
     - cron: '0 2 * * *'
 
@@ -33,6 +37,7 @@ jobs:
           VOLC_ACCESS_KEY_ID: ${{ secrets.VOLC_ACCESS_KEY_ID }}
           VOLC_ACCESS_KEY_SECRET: ${{ secrets.VOLC_ACCESS_KEY_SECRET }}
           PROMPT: ${{ github.event.inputs.prompt || '一只可爱的橘猫坐在窗台上看日落，温暖的光线，高清写实风格' }}
+          REQ_KEY: ${{ github.event.inputs.req_key || 'jimeng_t2i_v40' }}
         run: python generate.py
 
       - name: 提交生成的图片
